@@ -1,0 +1,3 @@
+Client contatta server, server crea porta che da il benvenuto al client.
+Il client crea, quindi, una socket TCP (specificando indirizo IP, numero porta del processo del server). 
+Il server TCP crea una socket per il processo server per comunicare con il client.
