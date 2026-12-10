@@ -7,6 +7,7 @@
 #include <sys/types.h>  /* tipi di dati di sistema */
 #include <sys/socket.h> /* definizioni utili per le socket() */
 #include <netinet/in.h>
+#include <arpa/inet.h>
 
 void error(char *msg)
 {
@@ -16,7 +17,8 @@ void error(char *msg)
 
 int main(int argc, char *argv[]) {
     int sockfd, newsockfd;
-    int portno, clilen;
+    int portno;
+    socklen_t clilen;
     char buffer[256];
     struct sockaddr_in serv_addr, cli_addr;
     int n, counter;
@@ -47,10 +49,34 @@ int main(int argc, char *argv[]) {
 
     do {
         clilen = sizeof(cli_addr);
-        newsockfd = accept(sockfd, (struct sockaddr *) &cli_addr, (socklen_t *)&clilen);
+
+        /* getsockname() riempira questa struttura con IP e porta locali
+           della connessione TCP appena accettata. */
+        struct sockaddr_in local_addr;
+
+        /* inet_ntop() usera' questo buffer per l'IP in formato leggibile. */
+        char ip[INET_ADDRSTRLEN];
+
+        /* getsockname() riceve la dimensione della struttura e la aggiorna. */
+        socklen_t addrlen = sizeof(local_addr);
+        newsockfd = accept(sockfd, (struct sockaddr *) &cli_addr, &clilen);
         if (newsockfd < 0) {
             error("ERROR on accept");
         }
+
+        /* Ricava l'endpoint locale del server associato alla socket connessa. */
+        int status = getsockname(newsockfd, (struct sockaddr *) &local_addr, &addrlen);
+        if (status < 0) {
+            error("ERROR on getsockname");
+        }
+
+        /* Converte l'IP IPv4 binario in una stringa, ad esempio "127.0.0.1". */
+        if (inet_ntop(AF_INET, &local_addr.sin_addr, ip, sizeof(ip)) == NULL) {
+            error("ERROR on inet_ntop");
+        }
+
+        /* Converte la porta dal formato di rete e mostra IP:porta del server. */
+        printf("Server locale: %s:%u\n", ip, (unsigned) ntohs(local_addr.sin_port));
 
         pid = fork();
 
