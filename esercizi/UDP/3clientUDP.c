@@ -58,6 +58,9 @@ int main(int argc, char *argv[]) {
         recvline[n] = '\0';
         printf("MSG:%s", recvline);
 
+        fgets(sendline, MAXLINE, stdin);
+        sendto(sockfd, sendline, strlen(sendline), 0, (struct sockaddr*)&serv_addr,sizeof(serv_addr));
+
     } while(1);
     
     return 0;

@@ -53,12 +53,27 @@ int main(int argc, char* argv[]){
         if(!strcmp(buffer, "C\n")){
             printf("Comando C riconosciuto, invio la stringa...\n");
             char s[] = "Ciao sono il server!\n";
-            char *stringa = s;
-            sendto(sockfd, stringa, strlen(stringa)+1, 0, (struct sockaddr*)&cli_addr, clilen);
+            sendto(sockfd, s, strlen(s)+1, 0, (struct sockaddr*)&cli_addr, clilen);
         }
         
         if(!strcmp(buffer, "Q\n")){
-            
+            char messaggio[] = "Inserisci i due numeri: ";
+            sendto(sockfd, messaggio, strlen(messaggio)+1, 0, (struct sockaddr*)&cli_addr, clilen);
+
+            recvfrom(sockfd, buffer, MAXLINE, 0, (struct sockaddr*)&cli_addr, (socklen_t*)&clilen);
+
+            if(sscanf(buffer, "%d %d", &x, &y) != 2){
+                printf("Inserisci due numeri interi separati da spazio\n");
+            } else {
+                printf("Ho ricevuto %d e %d\n", x, y);
+            }
+
+            q = (x*x)+(y*y);
+            char risposta[100];
+            snprintf(risposta, sizeof(risposta), "Risposta: %d\n", q);
+
+            sendto(sockfd, risposta, strlen(risposta)+1, 0, (struct sockaddr*)&cli_addr, clilen);
+
         }
     }
 }
