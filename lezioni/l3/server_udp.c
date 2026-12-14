@@ -64,7 +64,8 @@ int main(int argc, char *argv[]) {
 		 (struct sockaddr *)&cli_addr: puntatore alla zona di memoria dove e' memorizzato l'indirizzo del mittente (output)
 		 clilen: dimensione della struttura dati per la memorizzazione dell'indirizzo (input)
 		 */
- 		bytesread = recvfrom(sockfd, buffer, MAXLINE, 0, (struct sockaddr *)&cli_addr, (socklen_t *)&clilen);
+ 		bytesread = recvfrom(sockfd, buffer, MAXLINE-1, 0, (struct sockaddr *)&cli_addr, (socklen_t *)&clilen);
+		buffer[bytesread]='\0';
  		printf("check\n");
  		if(!strcmp(buffer, "T\n")) {
           counter++;
@@ -88,7 +89,7 @@ int main(int argc, char *argv[]) {
           // delay
           printf("Premi un tasto...");
           fgets(readLine, MAXLINE, stdin);
-          sendto(sockfd, "ricevuto\n", 11, 0, (struct sockaddr *)&cli_addr, clilen);
+          sendto(sockfd, "ricevuto\n", strlen("ricevuto\n")+1, 0, (struct sockaddr *)&cli_addr, clilen);
         }
  	}
 }

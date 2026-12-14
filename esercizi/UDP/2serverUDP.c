@@ -39,12 +39,14 @@ int main(int argc, char *argv[]) {
     }
 
 	int clilen = sizeof(cli_addr);
+
+    printf("Server: %s:%d\n", inet_ntoa(serv_addr.sin_addr), portno);
+
     for (;;) {
-        printf("Server in ascolto, %d:%d\n", INADDR_ANY, portno);
+		recvfrom(sockfd, buffer, sizeof(buffer), 0, (struct sockaddr*)&cli_addr, (socklen_t*)&clilen);
 
-		recvfrom(sockfd, buffer, sizeof(buffer), 0, (struct sockaddr*)&cli_addr, clilen);
-
-		inet_ntop(AF_INET, &cli_addr.sin_addr, ip, sizeof(ip));
-		printf("Client: %s:%d\n", ip, ntohs(cli_addr.sin_port));
+                                    // IP, riporta una stringa. Porta, riporta un numero
+        printf("Client: %s:%d\n", inet_ntoa(cli_addr.sin_addr), ntohs(cli_addr.sin_port));
+        
     }
 }
