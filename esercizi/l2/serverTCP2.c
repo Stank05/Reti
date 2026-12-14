@@ -121,7 +121,7 @@ int main(int argc, char *argv[]) {
                 printf("Please press a key...");
                 char c;
                 scanf("%c", &c);
-                n = write(newsockfd, "Message received", 20);
+                n = write(newsockfd, "Message received", 17);
                 if (n < 0) {
                     error("ERROR writing to socket");
                 }
