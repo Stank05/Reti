@@ -15,53 +15,39 @@ void error(char *msg) {
 
 int main(int argc, char *argv[]) {
     int sockfd, portno;
-    struct sockaddr_in serv_addr, client_addr, peer_addr;
-    struct hostent *server;
-    socklen_t addrlen;
-    char client_ip[INET_ADDRSTRLEN], server_ip[INET_ADDRSTRLEN];
+    struct sockaddr_in serv_addr, cli_addr;
+    struct hostent* server;
 
-    if (argc < 3) {
-       fprintf(stderr,"usage %s hostname port\n", argv[0]);
-       exit(0);
+    if(argc < 3){
+        error("ERROR use hostname port\n");
     }
 
     portno = atoi(argv[2]);
-    sockfd = socket(AF_INET, SOCK_STREAM, 0);  //crei la socket
-    if (sockfd < 0)
-        error("ERROR opening socket");
 
-    server = gethostbyname(argv[1]);
-    if (server == NULL) {
-        fprintf(stderr,"ERROR, no such host\n");
-        exit(0);
+    sockfd = socket(AF_INET, SOCK_STREAM, 0);
+    if(sockfd < 0){
+        error("ERROR opening socket\n");
     }
 
-    // riempe la struct sockaddr_in con il nome di serv_addr
+    server = gethostbyname(argv[1]);
+    if(server == NULL){
+        error("ERROR, no such host\n");
+    }
+
     bzero((char *) &serv_addr, sizeof(serv_addr));
     serv_addr.sin_family = AF_INET;
     bcopy((char *)server->h_addr, (char *)&serv_addr.sin_addr.s_addr, server->h_length);
     serv_addr.sin_port = htons(portno);
 
-    if (connect(sockfd, (struct sockaddr *)&serv_addr, sizeof(serv_addr)) < 0)
-        error("ERROR connecting");
+    if(connect(sockfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0){
+        error("ERROR connecting\n");
+    }
 
-    addrlen = sizeof(client_addr);
-    if (getsockname(sockfd, (struct sockaddr *)&client_addr, &addrlen) < 0)
-        error("ERROR getting client address");
+    printf("Server: %s:%d\n", inet_ntoa(serv_addr.sin_addr), ntohs(serv_addr.sin_port));
 
-    addrlen = sizeof(peer_addr);
-    if (getpeername(sockfd, (struct sockaddr *)&peer_addr, &addrlen) < 0)
-        error("ERROR getting server address");
-
-    if (inet_ntop(AF_INET, &client_addr.sin_addr, client_ip, sizeof(client_ip)) == NULL)
-        error("ERROR on inet_ntop");
-    if (inet_ntop(AF_INET, &peer_addr.sin_addr, server_ip, sizeof(server_ip)) == NULL)
-        error("ERROR on inet_ntop");
-
-    printf("Client: %s:%u\n", client_ip, (unsigned)ntohs(client_addr.sin_port));
-    printf("Server: %s:%u\n", server_ip, (unsigned)ntohs(peer_addr.sin_port));
-
-    close(sockfd);
+    socklen_t clilen = sizeof(cli_addr);
+    getsockname(sockfd, (struct sockaddr*)&cli_addr, (socklen_t*)&clilen);
+    printf("Client: %s:%d\n", inet_ntoa(cli_addr.sin_addr), ntohs(cli_addr.sin_port));
 
     return 0;
 }

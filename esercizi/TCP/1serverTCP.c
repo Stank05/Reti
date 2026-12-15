@@ -10,6 +10,7 @@
 #include <sys/types.h>  /* tipi di dati di sistema */
 #include <sys/socket.h> /* definizioni utili per le socket() */
 #include <netinet/in.h>
+#include <arpa/inet.h>
 
 void error(char *msg)
 {
@@ -18,20 +19,16 @@ void error(char *msg)
 }
 
 int main(int argc, char *argv[]) {
-
-  int sockfd, welcomesockfd;
-  int portno, clilen;
-  char buffer[256];
-  struct sockaddr_in serv_addr, cli_addr;
+  int sockfd, portno, clilen, newsockfd, locallen;
+  struct sockaddr_in serv_addr, cli_addr, local_addr;
   pid_t pid;
 
-  if (argc < 2) {
-      fprintf(stderr,"ERROR, no port provided\n");
-      exit(1);
+  if(argc < 2){
+    error("ERROR, no port provided");
   }
 
   sockfd = socket(AF_INET, SOCK_STREAM, 0);
-  if (sockfd < 0) {
+  if(sockfd < 0){
     error("ERROR opening socket");
   }
 
@@ -41,13 +38,39 @@ int main(int argc, char *argv[]) {
   serv_addr.sin_addr.s_addr = INADDR_ANY;
   serv_addr.sin_port = htons(portno);
 
-  if (bind(sockfd, (struct sockaddr *) &serv_addr, sizeof(serv_addr)) < 0)
-    error("ERROR on binding");
+  if(bind(sockfd, (struct sockaddr*)&serv_addr, sizeof(serv_addr)) < 0){
+    error("ERROR on bind");
+  }
 
-  listen(sockfd,5);
+  listen(sockfd, 5);
+  
+  do{
+    clilen = sizeof(cli_addr);
+    newsockfd = accept(sockfd, (struct sockaddr*)&cli_addr, (socklen_t*)&clilen);
+    if(newsockfd<0){
+      error("ERROR on accept");
+    }
 
-  do {
-    
-  } while (1);
+    pid = fork();
+
+    if (pid == 0)
+    {
+      close(sockfd);
+
+      locallen = sizeof(local_addr);
+      if(getsockname(newsockfd, (struct sockaddr*)&local_addr, (socklen_t*)&locallen) < 0){
+        error("ERROR in getsockname");
+      }
+
+      printf("Client: %s:%d\n", inet_ntoa(cli_addr.sin_addr), ntohs(cli_addr.sin_port));
+      printf("Server: %s:%d\n", inet_ntoa(local_addr.sin_addr), ntohs(local_addr.sin_port));
+
+      close(newsockfd);
+
+      exit(0);
+    }
+
+    close(newsockfd);
+  }while(1);
   return 0;
 }
